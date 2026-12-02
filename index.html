@@ -4412,9 +4412,13 @@ ${totalsRow}
             const avgShare = getShareActualAnual();
             const avgShareStr = avgShare.toFixed(2).replace('.', ',');
 
-            // Tarjeta del ejercicio en curso (2027): sin Share SIO hasta cargar SIO 2027 (los datos actuales son 2026).
+            // Tarjeta del ejercicio en curso (2027): Share SIO acumulado (Σ Intagro / Σ SIO de los meses cargados).
+            // Se muestra apenas hay datos de SIO en la hoja SIO_2027; si no hay ningún mes cargado, queda oculto.
             const shareBadge=document.getElementById('shareSioBadge');
-            if(shareBadge) shareBadge.style.display='none';
+            if(shareBadge){
+                if(avgShare>0){ shareBadge.textContent='Share Sio '+avgShareStr+'%'; shareBadge.style.display=''; }
+                else { shareBadge.style.display='none'; }
+            }
 
             // Objetivo del ejercicio en curso (2027): vista general (all) = Objetivo Total 2027 (K2
             // de la hoja PRESUPUESTO GENERAL). Filtrando un repre = su objetivo 2027 (suma de su
@@ -4937,8 +4941,10 @@ ${totalsRow}
                 let trClass = isCurrent ? 'class="row-current"' : '';
                 let monthDisplay = isCurrent ? `${monthName} <span class="live-dot" style="margin-left:5px; height:6px; width:6px;" title="Mes en curso"></span>` : monthName;
                 
-                // Share SIO en blanco: los datos de SIO son del 2026; vuelven cuando se cargue SIO 2027.
-                tbody.innerHTML += `<tr ${trClass}><td style="text-align:left;">${monthDisplay}</td><td style="text-align:center; font-weight:800;">-</td><td style="text-align:right;font-weight:700;color:var(--text-main);">${fN(vol26)}</td><td style="text-align:right;"><span class="${semColor}">${percVal.toFixed(1)}%</span></td><td style="text-align:right; font-weight:900; color:#64748b;">${finalPlanDisplay}</td><td style="text-align:right; font-weight:700;">${devDisplayHtml}</td><td style="text-align:right; font-weight:700;">${varDisplayHtml}</td></tr>`;
+                // Share SIO del mes (Σ Intagro / SIO del mes). getShareActualMensual devuelve 'x,xx%' o null si no hay SIO cargado.
+                const shareMes = getShareActualMensual(m);
+                const shareCell = shareMes ? shareMes : '-';
+                tbody.innerHTML += `<tr ${trClass}><td style="text-align:left;">${monthDisplay}</td><td style="text-align:center; font-weight:800;">${shareCell}</td><td style="text-align:right;font-weight:700;color:var(--text-main);">${fN(vol26)}</td><td style="text-align:right;"><span class="${semColor}">${percVal.toFixed(1)}%</span></td><td style="text-align:right; font-weight:900; color:#64748b;">${finalPlanDisplay}</td><td style="text-align:right; font-weight:700;">${devDisplayHtml}</td><td style="text-align:right; font-weight:700;">${varDisplayHtml}</td></tr>`;
             });
             
             let tVarPercText = '-';
@@ -4957,7 +4963,7 @@ ${totalsRow}
             const avgShare = getShareActualAnual();
             const avgShareStr = avgShare.toFixed(2).replace('.', ',');
 
-            tbody.innerHTML += `<tr><td style="font-weight:800; color:var(--primary); text-align:left;">TOTAL</td><td style="text-align:center; font-weight:800; color:var(--primary);">-</td><td style="font-weight:800; color:var(--primary); text-align:right;">${Math.round(totalVol26).toLocaleString('de-DE')}</td><td style="font-weight:800; color:var(--primary); text-align:right;">100%</td><td style="font-weight:900; color:#64748b; text-align:right;">${finalTPlanDisplay}</td><td style="font-weight:900; text-align:right; color:${totalDevColor};">${finalTDevDisplay}</td><td style="font-weight:900; text-align:right; color:${totalDevColor};">${tVarPercText}</td></tr>`;
+            tbody.innerHTML += `<tr><td style="font-weight:800; color:var(--primary); text-align:left;">TOTAL</td><td style="text-align:center; font-weight:800; color:var(--primary);">${avgShare>0 ? avgShareStr+'%' : '-'}</td><td style="font-weight:800; color:var(--primary); text-align:right;">${Math.round(totalVol26).toLocaleString('de-DE')}</td><td style="font-weight:800; color:var(--primary); text-align:right;">100%</td><td style="font-weight:900; color:#64748b; text-align:right;">${finalTPlanDisplay}</td><td style="font-weight:900; text-align:right; color:${totalDevColor};">${finalTDevDisplay}</td><td style="font-weight:900; text-align:right; color:${totalDevColor};">${tVarPercText}</td></tr>`;
         }
 
         function generateHistoryTable() {
